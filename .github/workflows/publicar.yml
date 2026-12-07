@@ -1,0 +1,30 @@
+# Publica un release a partir de una rama publicar/vX.Y.Z con la carpeta publicar/ (instalador .exe, latest.json y LEEME.txt) y luego borra la rama.
+name: Publicar versión
+on:
+  push:
+    branches: ['publicar/v*']
+permissions:
+  contents: write
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar zip y publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -e
+          V=$(jq -r .version publicar/latest.json)
+          EXE=$(jq -r .archivo publicar/latest.json)
+          test "refs/heads/publicar/v$V" = "$GITHUB_REF"
+          test -f "publicar/$EXE"
+          ZIP="Yachay_Instalador_$V.zip"
+          (cd publicar && zip -9 "../$ZIP" LEEME.txt "$EXE")
+          NOTAS=$(jq -r .notas publicar/latest.json)
+          gh release create "v$V" "publicar/$EXE" "$ZIP" publicar/latest.json --target main --title "Yachay $V" --notes "$NOTAS" --latest
+      - name: Borrar rama de publicación
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/${GITHUB_REF#refs/heads/}"
