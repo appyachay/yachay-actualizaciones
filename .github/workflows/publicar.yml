@@ -21,7 +21,7 @@ jobs:
           const fs=require("fs"),c=require("crypto");const f="publicar/latest.json";const m=JSON.parse(fs.readFileSync(f));
           const b=fs.readFileSync("publicar/"+m.archivo);m.sha512=c.createHash("sha512").update(b).digest("base64");
           m.firma=c.sign(null,Buffer.from(m.version+"|"+m.archivo+"|"+m.sha512),c.createPrivateKey(process.env.YACHAY_FIRMA)).toString("base64");
-          const pub=c.createPublicKey({key:Buffer.from("MCowBQYDK2VwAyEAg2GzWce78ZVkjTlBuXKLeiWNcsJ00r/Xu5Ce+8zgyOI=","base64"),format:"der",type:"spki"});
+          const pub=c.createPublicKey({key:Buffer.from("MCowBQYDK2VwAyEANkiTafaEybB+Mf1agWmGNJZvKwwe0hHH7l45atm5ywM=","base64"),format:"der",type:"spki"});
           if(!c.verify(null,Buffer.from(m.version+"|"+m.archivo+"|"+m.sha512),pub,Buffer.from(m.firma,"base64")))throw new Error("La clave del secreto no corresponde a la de Yachay");
           m.fecha=new Date().toISOString();fs.writeFileSync(f,JSON.stringify(m,null,1));console.log("Firmado",m.version)'
       - name: Armar zip y publicar release
